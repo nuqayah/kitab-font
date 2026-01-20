@@ -75,6 +75,7 @@ The following honorifics were added (note: these honorifics are set to be includ
   unicode-range: U+6DE, U+6E9, U+E100-E103, U+FD3E-FD45, U+FD47-FD4F, U+FDFA-FDFB, U+FDFD-FDFF;
 }
 ```
+
 ## unicode-range
 
 The following code can create a valid CSS unicode-range from a set of characters.
