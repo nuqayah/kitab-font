@@ -75,7 +75,6 @@ The following honorifics were added (note: these honorifics are set to be includ
   unicode-range: U+6DE, U+6E9, U+E100-E103, U+FD3E-FD45, U+FD47-FD4F, U+FDFA-FDFB, U+FDFD-FDFF;
 }
 ```
-
 ## unicode-range
 
 The following code can create a valid CSS unicode-range from a set of characters.
@@ -94,6 +93,36 @@ def unicode_range(chars):
     groups1 = [(hex(a), hex(b)) for a, b in groups]
     groups2 = [(f'{a}-{b}' if a != b else a) for a, b in groups1]
     return ', '.join(groups2).replace('-0x', '-').replace('0x', 'U+').upper()
+```
+
+## Xelatex/Lualatex Minimum Working Example
+
+```tex
+\documentclass[ english, 10pt, letterpaper, ]{article}
+\usepackage{unicode-math} % this also loads fontspec
+\defaultfontfeatures{Scale=MatchLowercase}
+\defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\usepackage{lmodern}
+\usepackage[bidi=basic]{babel}
+\babelfont[arabic]{quran}[Language=Arabic,Renderer=HarfBuzz]{Kitab} % need to specify HarfBuzz to fix diacritics/ligatures
+
+\begin{document}
+
+\foreignlanguage{arabic}{\quranfamily ٱلۡـَٔاخِرَةُ}
+
+\foreignlanguage{arabic}{\quranfamily ٱلضَّاۤلِّینَ}
+
+\foreignlanguage{arabic}{\quranfamily ٱلصَّلَوٰةَ}
+
+\foreignlanguage{arabic}{\quranfamily ٱلسَّمَـٰوَ ٰ⁠تِ}
+
+\foreignlanguage{arabic}{\quranfamily یَبۡنَؤُمَّ}
+
+\foreignlanguage{arabic}{\quranfamily لِیَسُـࣳۤـُٔوا۟}
+
+\foreignlanguage{arabic}{\quranfamily شَیۡـࣰٔا}
+
+\end{document}
 ```
 
 ## License
