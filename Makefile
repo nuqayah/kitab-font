@@ -4,8 +4,8 @@ all: Kitab-Regular.ttf Kitab-Bold.ttf
 	@echo " FF	$@"
 	@fontforge -quiet -lang=py -script build.py $< $(*F).tmp.ttf lellah.fea
 	@echo " TTX	$@"
-	@uv run -q ttx -q -o $(*F).ttx $(*F).tmp.ttf && rm $(*F).tmp.ttf
-	@uv run -q ttx -q -o $@ $(*F).ttx && rm $(*F).ttx
+	@uv run -q ttx -q -o $(*F).tmp.ttx $(*F).tmp.ttf && rm $(*F).tmp.ttf
+	@uv run -q ttx -q -o $@ $(*F).tmp.ttx && rm $(*F).tmp.ttx
 
 .PHONY: semibold
 semibold: Kitab-SemiBold.ttf
