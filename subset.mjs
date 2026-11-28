@@ -1,5 +1,7 @@
 #!/usr/bin/env zx
 
+import fs from 'fs'
+
 const chars = [
   'U+A0', // NBSP
   'U+AD', // Soft Hyphen
@@ -44,10 +46,14 @@ const phrases = [
   'U+FDFA-FDFB',
   'U+FDFD-FDFF', // Avoid FDFC (﷼) ﷺﷻ﷽
 ]
+const hasSemiBold = fs.existsSync('Kitab-SemiBold.ttf')
 
 await $`mkdir -p build`
 for (const fmt of ['woff', 'woff2']) {
     await $`pyftsubset Kitab-Regular.ttf --text=${chars_text} --unicodes=${chars.join(',')}   --flavor=${fmt} --output-file=build/kitab-base.${fmt}`
     await $`pyftsubset Kitab-Bold.ttf    --text=${chars_text} --unicodes=${chars.join(',')}   --flavor=${fmt} --output-file=build/kitab-base-bold.${fmt}`
     await $`pyftsubset Kitab-Regular.ttf --text="۞۩"          --unicodes=${phrases.join(',')} --flavor=${fmt} --output-file=build/kitab-phrases.${fmt}`
+    if (hasSemiBold) {
+        await $`pyftsubset Kitab-SemiBold.ttf --text=${chars_text} --unicodes=${chars.join(',')}   --flavor=${fmt} --output-file=build/kitab-base-semibold.${fmt}`
+    }
 }

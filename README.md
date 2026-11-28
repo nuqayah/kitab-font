@@ -47,7 +47,11 @@ The following honorifics were added (note: these honorifics are set to be includ
 
 ## Subsetting and compressing
 
-- `./subset.mjs` (requires [pyftsubset](https://github.com/fonttools/fonttools) and [zx](https://github.com/google/zx)) -- it will output `build/{kitab-base,kitab-base-bold,kitab-phrases}.{woff,woff2}`
+- `./subset.mjs` (requires [pyftsubset](https://github.com/fonttools/fonttools) and [zx](https://github.com/google/zx)) -- it will output `build/{kitab-base,kitab-base-bold,kitab-phrases}.{woff,woff2}` (and `kitab-base-semibold` if `Kitab-SemiBold.ttf` exists)
+
+## SemiBold
+
+`make semibold` builds `Kitab-SemiBold.ttf` by interpolating Kitab Regular and Bold at weight 540 on a 400–700 axis (CSS `font-weight: 600`). It covers the `kitab-base` character set only; phrases use Regular, as they do for Bold. Method, checks and findings: [docs/semibold.md](docs/semibold.md).
 
 ## CSS
 
@@ -55,6 +59,12 @@ The following honorifics were added (note: these honorifics are set to be includ
 @font-face {
   font-family: Kitab;
   src: url(/assets/kitab-base.woff2);
+  unicode-range: U+200?, U+60C, U+618-61B, U+61F, U+621-63A, U+640-655, U+65C, U+660-66C, U+670-671, U+6CC, U+6D4, U+6D6-6DD, U+6DF-6E8, U+6EA-6ED, U+8F0-8F3, U+FD3E-FD3F, U+FDF2;
+}
+@font-face {
+  font-family: Kitab;
+  src: url(/assets/kitab-base-semibold.woff2);
+  font-weight: 600;
   unicode-range: U+200?, U+60C, U+618-61B, U+61F, U+621-63A, U+640-655, U+65C, U+660-66C, U+670-671, U+6CC, U+6D4, U+6D6-6DD, U+6DF-6E8, U+6EA-6ED, U+8F0-8F3, U+FD3E-FD3F, U+FDF2;
 }
 @font-face {

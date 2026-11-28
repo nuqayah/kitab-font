@@ -4,3 +4,4 @@ Kitab.gggls
 test.rtf
 /venv
 /build
+__pycache__/
