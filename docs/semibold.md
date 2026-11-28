@@ -93,7 +93,10 @@ Kitab Bold is heavier relative to its Regular than New Bold is to its own. There
 - The variable font (`build/semibold/Kitab-VF.ttf`) at 400 and 700 shapes all 21,147 words identically to Regular and Bold (0 units difference).
 - 18 words have marks touching at 540 that touch less in Regular and Bold. All are near-misses already present at the endpoints: a pause mark (ج قلى صلى) on open fathatan, or fatha against the dots of initial ت/ث (وَأَوۡرَثۡنَا, رَتۡقࣰا). They're barely visible at text size, so they're left alone.
 
+## Browsers (2026-11-28)
+
+The three `kitab-base*.woff2` files with the README's `@font-face` rules render correctly in Safari (macOS), Playwright WebKit and Firefox 159: the 600 face is picked, and shaping (vocalized ﷲ ligature, reh/waw kern, mark positions) matches HarfBuzz.
+
 ## Next steps
 
-1. Browser test.
-2. Optional: full-font SemiBold or VF. Needs the 6 hand fixes, the 9 Bold phrase glyphs, and a visual pass over the 449.
+1. Optional: full-font SemiBold or VF. Needs the 6 hand fixes, the 9 Bold phrase glyphs, and a visual pass over the 449.
