@@ -85,7 +85,15 @@ Kitab Bold is heavier relative to its Regular than New Bold is to its own. There
 **Decided (2026-11-28): wght 540** (option B on the proof page). It matches New SemiBold's darkness; the shipped font measures 1.34× Regular's ink. Exposed as CSS `font-weight: 600`.
 
 
+## Full-Quran proof at 540
+
+`uv run tools/semibold/quran_proof.py ~/dev/quran-text/quran-text/quran-uthmani.txt` shapes every distinct word (21,147; 79,257 occurrences) in Regular, SemiBold and Bold, and rasterizes each to find marks that touch other glyphs.
+
+- No missing glyphs; every word picks the same glyphs as Regular and Bold; every mark position is exactly on the Regular→Bold line.
+- The variable font (`build/semibold/Kitab-VF.ttf`) at 400 and 700 shapes all 21,147 words identically to Regular and Bold (0 units difference).
+- 18 words have marks touching at 540 that touch less in Regular and Bold. All are near-misses already present at the endpoints: a pause mark (ج قلى صلى) on open fathatan, or fatha against the dots of initial ت/ث (وَأَوۡرَثۡنَا, رَتۡقࣰا). They're barely visible at text size, so they're left alone.
+
 ## Next steps
 
-1. Review a larger Quranic corpus (mark positioning at 540), and browser test.
+1. Browser test.
 2. Optional: full-font SemiBold or VF. Needs the 6 hand fixes, the 9 Bold phrase glyphs, and a visual pass over the 449.
