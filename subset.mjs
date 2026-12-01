@@ -41,8 +41,8 @@ const chars_text = `
 ﷲ
 `.replaceAll('\n', '').trim()
 const phrases = [
-  'U+E100-E115', // Private use: honorifics without a Unicode character
-  'U+FBC3-FBC4', 'U+FBC6-FBC7', 'U+FBC9', 'U+FBCC', 'U+FBD2', // Unicode 17
+  'U+E100-E103', // Private use
+  'U+FBC3', 'U+FBC6-FBC7', 'U+FBC9', 'U+FBCC', 'U+FBD2', // Unicode 17
   'U+FD40-FD4F',
   'U+FD90-FD91', 'U+FDCE', // Unicode 17
   'U+FDFA-FDFB',
