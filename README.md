@@ -44,6 +44,59 @@ The following honorifics were added (note: these honorifics are set to be includ
 - U+FD4D (عليها السلام)
 - U+FD48 (عليهم السلام)
 - U+FD49 (عليهما السلام)
+- U+E100, also U+FBC3 (جل وعلا)
+
+## Honorifics from arabic-honorific-ligatures
+
+These honorifics use the simplified style from [arabic-honorific-ligatures](https://www.npmjs.com/package/arabic-honorific-ligatures) 1.4.1, CC BY 4.0, Waqf 2026 by Ba Alawi Masters Heritage Trust (see `sources/honorifics/LICENSE`). The SVGs are in `sources/honorifics/`; `map.tsv` lists each one's characters, file and phrase, plus an optional scale.
+
+Rebuild after changing them: `fontforge -quiet -lang=py -script tools/honorifics.py Kitab-Regular.sfd` (and `Kitab-Bold.sfd`), then `make`.
+
+Characters from Unicode 17 are used where one exists; the rest are in the private use area. U+E101 and U+FBC9 are the same glyph.
+
+| Character | Phrase |
+|---|---|
+| U+FD40 | رحمه الله |
+| U+E102 | رحمها الله |
+| U+FD4F | رحمهم الله |
+| U+E101, U+FBC9 | رحمهما الله |
+| U+E103 | رحمهن الله |
+| U+FD4B | قدس سره |
+| U+FD4C | صلى الله عليه وآله وسلم |
+| U+FD46 | صلى الله عليه وآله |
+| U+E104 | صلى الله عليه وسلم (مربع) |
+| U+E105 | تعالى |
+| U+10ED1 | عليها الصلاة والسلام |
+| U+10ED2 | عليهم الصلاة والسلام |
+| U+10ED3 | عليهما الصلاة والسلام |
+| U+E106 | عليه وعلى آله الصلاة والسلام |
+| U+E107 | صلوات الله عليه |
+| U+E108 | صلوات الله عليها |
+| U+E109 | صلوات الله عليهم |
+| U+E10A | صلوات الله عليهما |
+| U+E10B | عليهم رضوان الله |
+| U+FD90 | رحمة الله عليه |
+| U+FD91 | رحمة الله عليها |
+| U+FBC6 | رحمة الله عليهم |
+| U+FBC7 | رحمة الله عليهما |
+| U+E10C | رحمة الله عليهن |
+| U+FBD2 | عليه الرحمة |
+| U+E10D | عليها الرحمة |
+| U+10ED5 | قدس سرهم |
+| U+10ED6 | قدس سرهما |
+| U+10ED4 | قدس الله سره |
+| U+E10E | قدس الله سرها |
+| U+E10F | قدس الله سرهم |
+| U+E110 | قدس الله سرهما |
+| U+10ED7 | قدست أسرارهم |
+| U+FBCC | حفظه الله |
+| U+E111 | حفظها الله |
+| U+E112 | حفظهم الله |
+| U+E113 | حفظهما الله |
+| U+E114 | غفر الله له |
+| U+E115 | وفقه الله |
+| U+FDCE | كرم الله وجهه |
+| U+FBC4 | دامت بركاتهم |
 
 ## Subsetting and compressing
 
@@ -76,13 +129,13 @@ The following honorifics were added (note: these honorifics are set to be includ
 @font-face {
   font-family: Kitab;
   src: url(/assets/kitab-phrases.woff2);
-  unicode-range: U+6DE, U+6E9, U+E100-E103, U+FD3E-FD45, U+FD47-FD4F, U+FDFA-FDFB, U+FDFD-FDFF;
+  unicode-range: U+6DE, U+6E9, U+E100-E115, U+FBC3-FBC4, U+FBC6-FBC7, U+FBC9, U+FBCC, U+FBD2, U+FD3E-FD4F, U+FD90-FD91, U+FDCE, U+FDFA-FDFB, U+FDFD-FDFF, U+10ED1-10ED7;
 }
 @font-face {
   font-family: Kitab;
   src: url(/assets/kitab-phrases.woff2);
   font-weight: 700;
-  unicode-range: U+6DE, U+6E9, U+E100-E103, U+FD3E-FD45, U+FD47-FD4F, U+FDFA-FDFB, U+FDFD-FDFF;
+  unicode-range: U+6DE, U+6E9, U+E100-E115, U+FBC3-FBC4, U+FBC6-FBC7, U+FBC9, U+FBCC, U+FBD2, U+FD3E-FD4F, U+FD90-FD91, U+FDCE, U+FDFA-FDFB, U+FDFD-FDFF, U+10ED1-10ED7;
 }
 ```
 
