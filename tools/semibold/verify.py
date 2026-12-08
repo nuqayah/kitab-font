@@ -69,3 +69,9 @@ for ref, w in (('Kitab-Regular.ttf', 400), ('Kitab-Bold.ttf', 700)):
             worst.append((round(haus(samp(reff, n), samp(inst, n)), 2), n))
     worst.sort(reverse=True)
     print(f'   outline max deviation vs {ref} (excluding frozen at 700): {worst[:4]}')
+
+from fontTools.varLib import interpolatable
+R, B = TTFont('build/semibold/R-m.ttf'), TTFont('build/semibold/B-m.ttf')
+probs = interpolatable.test([R.getGlyphSet(), B.getGlyphSet()], names=['R', 'B'], glyphs=R.getGlyphOrder())
+bad = sorted(g for g, ps in probs.items() if any(p['type'] in ('wrong_start_point', 'contour_order', 'node_count', 'contour_count') for p in ps))
+print(f'masters: start point / contour order / structure mismatches: {bad or "none"}')

@@ -31,11 +31,15 @@ uv run tools/semibold/grid.py build/semibold/fix.json build/semibold/grid.svg  #
 
 `fix.py`:
 1. Expands each contour into "runs": the quadratic segments between original on-curve points.
-2. Matches contours by position and size, fixes direction, and picks the start point by best cyclic alignment.
-3. If on-curve counts differ, aligns the shorter sequence to the longer with a cyclic monotone DP and splits the shorter outline's runs where the longer has extra on-curves.
-4. Equalises segment counts per run by splitting at matching arc-length fractions.
+2. Matches contours by position and size and fixes direction.
+3. Aligns the two on-curve sequences with a cyclic monotone DP in which either side may have on-curves the other lacks, then splits each outline's runs where the other has an unmatched on-curve.
+4. Equalises segment counts per run by splitting at matching arc-length fractions; runs with equal counts whose split points disagree are split at each other's fractions.
 
 Splitting a quadratic (de Casteljau) is exact, so **neither master's shape changes**. Composites whose components are only in a different order get reordered.
+
+`fix.py` only rewrites glyphs whose point structure differs. Glyphs with the same structure (and composites with repeated components) are interpolated as drawn, so the sources must agree on start point, contour order and component order there. `verify.py` lists any glyph whose masters still disagree.
+
+**2026-12-09 fix.** The first SemiBold (`842d43e6…`) had broken outlines: `]` (drawn as an angle, so RTL citations showed `[البينة: ٥⟩`), `‹ ›` `« »`, `۔` (a dot, not a dash), `۠`, `ء`, `﴾ ﴿`, kasratan `ٍ`, `ࣱ` and shadda+fathatan (one mark instead of two), and ZWNJ's placeholder. Causes: Kitab-Bold.sfd started `bracketright`, `uni06D4`, the guillemets and `uni200C` at different points or contour orders, and listed the repeated components of `uni064D`, `uni08F1`, `uni0651064B` (and 13 unserved glyphs) in the opposite order; and the old alignment (forced bijection, start anchored on Regular's first on-curve, and a normalisation that ignored glyph size) mispaired `ء`, `۠`, `﴾ ﴿`; equal-count runs were paired by index even when their split points disagreed. Bold's start points and component order now match Regular, and `fix.py` uses the DP and run splitting above.
 
 `build.py`: substitutions don't interpolate, so the SemiBold takes Regular's GSUB and Regular's GPOS feature/script lists. Contextual GPOS lookups (types 7/8) hold only references. Where Regular's context covers more glyphs than Bold's, the subtable is split into a shared part and a Regular-only part. The Regular-only part points to a cloned value lookup that is unchanged in Regular and zeroed in Bold, so "Regular kerns here, Bold doesn't" fades out across the axis. Every value lookup (kerning, anchors, cursive) is interpolated.
 

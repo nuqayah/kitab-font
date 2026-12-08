@@ -94,7 +94,10 @@ def refine(run, targets):
         return run
     # choose which target fractions to add: those farthest from existing boundaries
     cand = sorted(targets, key=lambda f: -min([abs(f - o) for o in own] + [f, 1 - f]))
-    add = sorted(cand[:need])
+    return split_at(run, sorted(cand[:need]))
+
+
+def split_at(run, add):
     ls = [qlen(s) for s in run]
     tot = sum(ls) or 1
     out, acc, si = [], 0.0, 0
@@ -117,8 +120,11 @@ def refine(run, targets):
 
 
 def equalise(ra, rb):
+    fa, fb = fractions(ra), fractions(rb)
     if len(ra) == len(rb):
-        return ra, rb
+        if all(abs(x - y) < 0.15 for x, y in zip(fa, fb)):
+            return ra, rb
+        return split_at(ra, fb), split_at(rb, fa)
     if len(ra) < len(rb):
         return refine(ra, fractions(rb)), rb
     return ra, refine(rb, fractions(ra))
@@ -138,16 +144,6 @@ def reverse_runs(runs):
 
 def oncurves(runs):
     return np.array([run[0][0] for run in runs], float)
-
-
-def best_rotation(ra, rb):
-    a, b = oncurves(ra), oncurves(rb)
-    a = (a - a.mean(0)) / (a.std(0) + 1e-9)
-    b = (b - b.mean(0)) / (b.std(0) + 1e-9)
-    n = len(a)
-    costs = [np.linalg.norm(a - np.roll(b, -k, 0), axis=1).sum() for k in range(n)]
-    k = int(np.argmin(costs))
-    return rb[k:] + rb[:k]
 
 
 def contour_stats(runs):
@@ -174,12 +170,7 @@ def make_compatible(R, B, name):
     for ca, cb in zip(ra, rb):
         if (signed_area(ca) > 0) != (signed_area(cb) > 0):
             cb = reverse_runs(cb)
-        if len(ca) != len(cb):
-            ca, cb = align(ca, cb)
-            if ca is None:
-                return None, 'align failed'
-        else:
-            cb = best_rotation(ca, cb)
+        ca, cb = align(ca, cb)
         xa, xb = [], []
         for run_a, run_b in zip(ca, cb):
             ea, eb = equalise(run_a, run_b)
@@ -199,7 +190,8 @@ def positions(runs):
 
 
 def norm(pts):
-    return (pts - pts.mean(0)) / (pts.std() + 1e-9)
+    pts = pts - pts.mean(0)
+    return pts / (pts.std() + 1e-9)
 
 
 def split_run_at(run, f):
@@ -214,62 +206,61 @@ def split_run_at(run, f):
         acc += l
 
 
-def align(ca, cb):
-    """Contours with different on-curve counts: match the shorter's on-curves to a subsequence of the
-    longer's (cyclic, monotone DP), then split the shorter's runs where the longer has extra on-curves."""
-    swap = len(ca) > len(cb)
-    S, L = (cb, ca) if swap else (ca, cb)
-    n, m = len(S), len(L)
-    ps = norm(oncurves(S))
-    us, _ = positions(S)
+def split_span(runs, fr):
+    """Split consecutive runs at arc-length fractions `fr` of their total length (lossless)."""
+    ls = [sum(qlen(sg) for sg in run) for run in runs]
+    tot, acc, out = sum(ls) or 1, 0.0, []
+    for k, (run, l) in enumerate(zip(runs, ls)):
+        lo, hi = acc / tot, (acc + l) / tot
+        rest, base = run, lo
+        for f in [f for f in fr if lo <= f < hi or (k == len(runs) - 1 and f >= hi)]:
+            left, rest = split_run_at(rest, (f - base) / ((hi - base) or 1))
+            out.append(left)
+            base = f
+        out.append(rest)
+        acc += l
+    return out
+
+
+def align(ca, cb, gap=0.5):
+    """Match on-curves of two contours (cyclic, monotone DP; either side may have on-curves the other
+    lacks), then split each side's runs where the other has an unmatched on-curve."""
+    n, m = len(ca), len(cb)
+    pa = norm(oncurves(ca))
+    ua, _ = positions(ca)
     best = None
     for r in range(m):
-        Lr = L[r:] + L[:r]
-        pl = norm(oncurves(Lr))
-        ul, _ = positions(Lr)
-        cost = np.linalg.norm(ps[:, None] - pl[None], axis=-1) + 4 * np.abs(us[:, None] - ul[None])
-        INF = 1e18
-        dp = np.full((n, m), INF)
-        bk = np.zeros((n, m), int)
-        dp[0, 0] = cost[0, 0]
-        for i in range(1, n):
-            run_min, arg = INF, -1
-            for j in range(1, m):
-                if dp[i - 1, j - 1] < run_min:
-                    run_min, arg = dp[i - 1, j - 1], j - 1
-                if j >= i and m - j >= n - i:
-                    dp[i, j] = run_min + cost[i, j]
-                    bk[i, j] = arg
-        j = int(np.argmin(dp[n - 1]))
-        total = dp[n - 1, j]
-        if best is None or total < best[0]:
-            path = [j]
-            for i in range(n - 1, 0, -1):
-                j = bk[i, j]
-                path.append(j)
-            best = (total, r, path[::-1])
-    _, r, path = best
-    L = L[r:] + L[:r]
-    ul, _ = positions(L)
-    newS = []
-    for i in range(n):
-        j0 = path[i]
-        j1 = path[i + 1] if i + 1 < n else m
-        run = S[i]
-        if j1 - j0 > 1:
-            u0 = ul[j0]
-            u1 = ul[j1] if j1 < m else 1.0
-            span = (u1 - u0) or 1
-            fr = [(ul[j] - u0) / span for j in range(j0 + 1, j1)]
-            rest, base = run, 0.0
-            for f in fr:
-                left, rest = split_run_at(rest, (f - base) / (1 - base))
-                newS.append(left)
-                base = f
-            newS.append(rest)
-        else:
-            newS.append(run)
-    return (L, newS) if swap else (newS, L)
+        Br = cb[r:] + cb[:r]
+        cost = np.linalg.norm(pa[:, None] - norm(oncurves(Br))[None], axis=-1) + 4 * np.abs(ua[:, None] - positions(Br)[0][None])
+        dp = np.zeros((n + 1, m + 1))
+        dp[:, 0], dp[0, :] = gap * np.arange(n + 1), gap * np.arange(m + 1)
+        bk = np.zeros((n + 1, m + 1), int)
+        bk[1:, 0], bk[0, 1:] = 1, 2
+        for i in range(1, n + 1):
+            for j in range(1, m + 1):
+                opts = (dp[i - 1, j - 1] + cost[i - 1, j - 1], dp[i - 1, j] + gap, dp[i, j - 1] + gap)
+                k = int(np.argmin(opts))
+                dp[i, j], bk[i, j] = opts[k], k
+        if best is None or dp[n, m] < best[0]:
+            best = (dp[n, m], r, bk)
+    _, r, bk = best
+    cb = cb[r:] + cb[:r]
+    pairs, i, j = [], n, m
+    while i or j:
+        k = bk[i, j]
+        i, j = (i - 1, j - 1) if k == 0 else (i - 1, j) if k == 1 else (i, j - 1)
+        if k == 0:
+            pairs.append((i, j))
+    a0, b0 = pairs[-1] if pairs else (0, 0)
+    ca, cb = ca[a0:] + ca[:a0], cb[b0:] + cb[:b0]
+    anchors = [(i - a0, j - b0) for i, j in reversed(pairs or [(0, 0)])] + [(n, m)]
+    oa, ob = [], []
+    for (i0, j0), (i1, j1) in zip(anchors, anchors[1:]):
+        sa, sb = ca[i0:i1], cb[j0:j1]
+        fa, fb = positions(sa)[0][1:].tolist(), positions(sb)[0][1:].tolist()
+        oa += split_span(sa, fb)
+        ob += split_span(sb, fa)
+    return oa, ob
 
 
 def to_glyph(contours):
